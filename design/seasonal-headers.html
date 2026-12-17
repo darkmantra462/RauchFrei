@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seasonal header ideas</title>
+<meta name="claude:search" content="Four header designs for a smoke-free bars and cafés guide to Berlin, one for each season. Each shows a drawn Berlin skyline with the TV tower, Brandenburg Gate, Reichstag, cathedral and Oberbaum bridge, in seasonal colours with snow, blossoms, sun or falling leaves. A design comparison page or mood board.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f4f2,#101414);--ink:light-dark(#14181a,#e8eeee);--mute:light-dark(#5b6670,#9aa7ae);--card:light-dark(#fff,#182020);--line:light-dark(#e1e6e9,#263036)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:28px 16px 48px}
+.intro h1{font-size:44px}
+.intro p{max-width:68ch;color:var(--mute);margin:8px 0 0}
+.jump{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 8px}
+.jump a{min-height:40px;display:inline-flex;align-items:center;gap:8px;padding:0 14px;border-radius:20px;background:var(--card);border:1px solid var(--line);color:inherit;text-decoration:none;font-weight:600}
+.jump i{width:14px;height:14px;border-radius:50%;display:inline-block}
+section.ex{margin-top:34px}
+.lab{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:0 0 10px}
+.lab h2{font-size:30px}
+.lab span{color:var(--mute)}
+.now{font-size:13px;font-weight:700;padding:3px 10px;border-radius:12px;background:var(--ink);color:var(--bg)}
+.frame{border-radius:16px;overflow:hidden;background:var(--card);box-shadow:0 6px 30px rgba(0,0,0,.08);border:1px solid var(--line)}
+/* header mock */
+.hdr{position:relative;min-height:250px;padding:22px 24px 0;overflow:hidden;isolation:isolate}
+.hdr .sky{position:absolute;inset:0;z-index:-3}
+.hdr svg.city{position:absolute;left:0;right:0;bottom:0;width:100%;height:150px;z-index:-1}
+.hdr .fx{position:absolute;inset:0;z-index:-2;pointer-events:none}
+.hdr .fx.front{z-index:0}
+.bar1{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.brand{flex:1 1 300px}
+.brand h3{font-size:44px;letter-spacing:-.01em}
+.brand p{margin:6px 0 0;font-size:16px;max-width:46ch}
+.act{display:flex;gap:10px;align-items:center}
+.lang{display:flex;border-radius:22px;overflow:hidden;border:1.5px solid currentColor}
+.lang b{min-width:46px;min-height:40px;display:grid;place-items:center;font-weight:600}
+.lang b.on{background:currentColor}.lang b.on em{color:var(--hb)}
+.lang em{font-style:normal}
+.btn{min-height:44px;display:inline-flex;align-items:center;padding:0 18px;border-radius:22px;font-weight:700;border:0}
+.month{display:inline-block;margin-top:14px;font-size:13px;font-weight:600;padding:3px 10px;border-radius:12px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;padding:12px 16px;border-top:1px solid var(--line)}
+.chip{min-height:38px;display:inline-flex;align-items:center;gap:6px;padding:0 12px;border-radius:19px;border:1.5px solid var(--line);font-size:15px}
+.chip.on{font-weight:600}
+.dot{width:11px;height:11px;border-radius:50%}
+.sw{display:flex;gap:6px;flex-wrap:wrap;padding:12px 16px;border-top:1px solid var(--line);font-size:14px;color:var(--mute);align-items:center}
+.sw i{width:26px;height:26px;border-radius:7px;display:inline-block;border:1px solid rgba(0,0,0,.08)}
+/* particles */
+.p{position:absolute;top:-12px;border-radius:50%;animation:fall linear infinite}
+.leaf{border-radius:0 70% 0 70%}
+.petal{border-radius:60% 0 60% 0}
+@keyframes fall{to{transform:translate(var(--dx),300px) rotate(var(--r))}}
+.spark{position:absolute;width:4px;height:4px;border-radius:50%;background:#fff;animation:tw 2.4s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.15}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.p,.spark{animation:none}.p{top:auto}}
+@media(max-width:600px){.brand h3{font-size:34px}.hdr{min-height:280px;padding:16px 16px 0}.intro h1{font-size:34px}}
+.foot{margin-top:36px;color:var(--mute);font-size:15px;max-width:70ch}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="intro">
+    <h1>Header ideas, one per season</h1>
+    <p>Each version draws the same Berlin skyline: Brandenburg Gate, Reichstag, Berliner Dom, the TV tower and the Oberbaum Bridge over the Spree. The colours of the whole site (buttons, selected filters) follow the season, and the site switches by itself each month.</p>
+  </div>
+  <nav class="jump" id="jump"></nav>
+  <div id="list"></div>
+  <p class="foot">All drawings are made in code (no photos), so they load instantly and stay sharp on phones. Pick one style, or say “rotate by month” and the site will move through all four on its own.</p>
+</div>
+<script>
+{
+const S=[
+ {k:'winter',name:'Winter',months:'December to February',m:[11,0,1],
+  sky:'linear-gradient(180deg,#0e1a3a 0%,#22396b 60%,#3c5a8f 100%)',back:'#2c4676',front:'#0b1530',water:'#1b2f57',hi:'#ffd166',ink:'#ffffff',hb:'#0e1a3a',
+  btn:['#ffd166','#1a1400'],acc:'#ffd166',acct:'#8a6100',tag:'Glühwein season: find a warm, smoke-free spot',swatch:['#0e1a3a','#3c5a8f','#ffd166','#e8eef7']},
+ {k:'spring',name:'Spring',months:'March to May',m:[2,3,4],
+  sky:'linear-gradient(180deg,#fde2ea 0%,#fff1e6 55%,#d9f2e6 100%)',back:'#a9d8c4',front:'#2f6b5a',water:'#8fcfc0',hi:'#f06b98',ink:'#1d3b33',hb:'#fde2ea',
+  btn:['#e0457b','#ffffff'],acc:'#e0457b',tag:'Cherry blossoms out, terraces open',swatch:['#fde2ea','#d9f2e6','#e0457b','#2f6b5a']},
+ {k:'summer',name:'Summer',months:'June to August',m:[5,6,7],
+  sky:'linear-gradient(180deg,#38b6e8 0%,#7fd3f0 55%,#ffe08a 100%)',back:'#5aa6c4',front:'#0b4f6c',water:'#1d86b0',hi:'#ffb703',ink:'#062a3a',hb:'#7fd3f0',
+  btn:['#ff7a1a','#ffffff'],acc:'#ff7a1a',tag:'Beer gardens and Spree evenings, minus the smoke',swatch:['#38b6e8','#ffe08a','#ff7a1a','#0b4f6c']},
+ {k:'autumn',name:'Autumn',months:'September to November',m:[8,9,10],
+  sky:'linear-gradient(180deg,#f7b267 0%,#f79d65 50%,#c8553d 100%)',back:'#b5573c',front:'#4a1f1a',water:'#7a3326',hi:'#ffe0a3',ink:'#2a0f0b',hb:'#f7b267',
+  btn:['#4a1f1a','#ffe0a3'],acc:'#9c2f1e',tag:'Cosy cafés for grey afternoons',swatch:['#f7b267','#c8553d','#4a1f1a','#ffe0a3']}];
+
+// deterministic random
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+
+// Berlin skyline, viewBox 1200x200, ground at 188
+function city(s){
+  seed=11;let back='';
+  for(let x=0;x<1200;){const w=30+rnd()*50,h=40+rnd()*60;back+=`<rect x="${x.toFixed(0)}" y="${(188-h).toFixed(0)}" width="${w.toFixed(0)}" height="${h.toFixed(0)}"/>`;x+=w+2+rnd()*8}
+  // a crane, very Berlin
+  back+=`<path d="M712 188V58h5v130zM660 60h120v5H660zM714 58l-30-14h4l26 12zM770 65v30h2V65z"/>`;
+  const f=[];
+  // Brandenburg Gate
+  f.push(`<rect x="132" y="122" width="156" height="8"/><rect x="138" y="130" width="144" height="16"/><path d="M198 122v-14h24v14zM203 108l7-10 7 10z"/>`);
+  for(let i=0;i<6;i++)f.push(`<rect x="${145+i*25}" y="146" width="10" height="42"/>`);
+  f.push(`<rect x="104" y="160" width="30" height="28"/><rect x="286" y="160" width="30" height="28"/>`);
+  // Reichstag with glass dome
+  f.push(`<rect x="360" y="140" width="180" height="48"/><rect x="356" y="126" width="28" height="62"/><rect x="516" y="126" width="28" height="62"/><path d="M418 140a32 32 0 0 1 64 0z" fill-opacity=".85"/><path d="M425 140h50" stroke="${s.hi}" stroke-width="1.5" opacity=".6"/>`);
+  // Berliner Dom
+  f.push(`<rect x="578" y="134" width="124" height="54"/><rect x="618" y="110" width="44" height="26"/><path d="M612 112a28 28 0 0 1 56 0z"/><rect x="636" y="72" width="8" height="14"/><rect x="639" y="62" width="2" height="12"/><path d="M582 134a10 10 0 0 1 20 0zM678 134a10 10 0 0 1 20 0z"/>`);
+  // Fernsehturm
+  f.push(`<path d="M793 188l4-122h6l4 122z"/><circle cx="800" cy="62" r="18"/><rect x="796" y="82" width="8" height="4"/><rect x="797" y="20" width="6" height="26"/><rect x="799" y="0" width="2" height="22"/><circle cx="800" cy="62" r="18" fill="none" stroke="${s.hi}" stroke-width="1.2" stroke-dasharray="2 4" opacity=".7"/>`);
+  // Oberbaum Bridge with towers and arches
+  f.push(`<path d="M920 168h260v8H920z"/><path d="M1012 168v-46h20v46zM1010 122l12-22 12 22zM1068 168v-46h20v46zM1066 122l12-22 12 22z"/>`);
+  for(let i=0;i<7;i++){const x=924+i*36;f.push(`<path d="M${x} 176h36v12h-4a14 10 0 0 0-28 0h-4z"/>`)}
+  // the U-Bahn on the bridge
+  f.push(`<rect x="1094" y="158" width="58" height="10" rx="3" fill="${s.k==='winter'?'#ffd166':'#f4c430'}"/>`);
+  // water with highlights
+  let water=`<rect x="0" y="186" width="1200" height="14" fill="${s.water}"/>`;
+  for(let i=0;i<26;i++){const x=rnd()*1180;water+=`<rect x="${x.toFixed(0)}" y="${(190+rnd()*7).toFixed(0)}" width="${(10+rnd()*24).toFixed(0)}" height="1.5" fill="${s.hi}" opacity=".45"/>`}
+  // seasonal foreground
+  let extra='';
+  if(s.k==='winter'){ // Christmas market lights + stalls
+    extra+=`<path d="M0 150 Q150 170 300 150 T600 150 T900 150 T1200 150" fill="none" stroke="${s.front}" stroke-width="1"/>`;
+    for(let i=0;i<60;i++){const x=i*20+5,y=150+10*Math.sin(i*20/300*Math.PI*1)*1;extra+=`<circle cx="${x}" cy="${(158+8*Math.sin((x/300)*Math.PI)).toFixed(1)}" r="2.4" fill="${s.hi}"/>`}
+    extra+=`<path d="M40 188v-16l18-10 18 10v16zM330 188v-16l18-10 18 10v16zM860 188v-16l18-10 18 10v16z" fill="${s.front}"/><path d="M52 176h12v6H52zM342 176h12v6h-12zM872 176h12v6h-12z" fill="${s.hi}"/>`;
+    extra+=`<path d="M246 188l14-34 14 34z" fill="#1f5c45"/><circle cx="260" cy="152" r="2.5" fill="${s.hi}"/>`;}
+  if(s.k==='spring'){ // cherry trees
+    for(const [x,sc] of [[30,1.1],[330,.9],[565,.8],[880,1],[1180,1.2]]){extra+=`<rect x="${x-3}" y="${188-40*sc}" width="6" height="${40*sc}" fill="#6b4b3e"/>`;
+      for(let i=0;i<9;i++)extra+=`<circle cx="${(x+(rnd()-.5)*56*sc).toFixed(0)}" cy="${(188-44*sc+(rnd()-.5)*30*sc).toFixed(0)}" r="${(10+rnd()*9)*sc}" fill="${['#f7a8c4','#f48fb1','#fbc6d8'][i%3]}"/>`}}
+  if(s.k==='summer'){ // beer garden umbrellas + boat
+    for(const x of [40,95,320,870]){extra+=`<rect x="${x-1.5}" y="160" width="3" height="28" fill="${s.front}"/><path d="M${x-20} 162a20 12 0 0 1 40 0z" fill="${['#ff7a1a','#ffffff','#ffb703','#e63946'][x%4]}"/>`}
+    extra+=`<path d="M470 190h80l-8 8h-64z" fill="#ffffff"/><rect x="488" y="182" width="40" height="8" fill="#ffffff"/><rect x="492" y="184" width="32" height="3" fill="${s.water}"/>`;
+    extra+=`<path d="M300 40l8 5 8-5M330 30l6 4 6-4M960 50l8 5 8-5" stroke="${s.front}" stroke-width="2" fill="none"/>`;}
+  if(s.k==='autumn'){ // round orange trees
+    for(const [x,sc] of [[40,1],[330,1.1],[870,.9],[1180,1.1]]){extra+=`<rect x="${x-3}" y="${188-34*sc}" width="6" height="${34*sc}" fill="${s.front}"/>`;
+      for(let i=0;i<6;i++)extra+=`<circle cx="${(x+(rnd()-.5)*44*sc).toFixed(0)}" cy="${(188-42*sc+(rnd()-.5)*24*sc).toFixed(0)}" r="${(11+rnd()*8)*sc}" fill="${['#e07a1f','#c8553d','#f2a541'][i%3]}"/>`}}
+  return `<svg class="city" viewBox="0 0 1200 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <g fill="${s.back}" opacity=".75">${back}</g><g fill="${s.front}">${f.join('')}</g>${water}${extra}</svg>`;
+}
+function fx(s){seed=99;let h='';
+  if(s.k==='winter'){h+=`<div style="position:absolute;left:52%;top:22px;width:46px;height:46px;border-radius:50%;background:#f4f1de;box-shadow:0 0 40px 8px rgba(255,241,200,.35)"></div>`;
+    for(let i=0;i<30;i++)h+=`<i class="spark" style="left:${(rnd()*100).toFixed(1)}%;top:${(rnd()*45).toFixed(1)}%;animation-delay:${(rnd()*2.4).toFixed(2)}s;width:2px;height:2px"></i>`;}
+  if(s.k==='summer')h+=`<div style="position:absolute;right:10%;top:18px;width:84px;height:84px;border-radius:50%;background:radial-gradient(circle,#fff6c9 0%,#ffd23f 55%,rgba(255,210,63,0) 72%)"></div>`;
+  if(s.k==='autumn')h+=`<div style="position:absolute;left:58%;top:60px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,#ffe0a3 0%,rgba(255,224,163,.5) 40%,rgba(255,224,163,0) 70%)"></div>`;
+  return h}
+function parts(s){seed=5;let h='';const n={winter:46,spring:22,summer:0,autumn:18}[s.k];
+  for(let i=0;i<n;i++){const l=(rnd()*100).toFixed(1),d=(6+rnd()*8).toFixed(1),dl=(-rnd()*14).toFixed(1),dx=((rnd()-.5)*120).toFixed(0)+'px',r=(rnd()*540).toFixed(0)+'deg';
+    if(s.k==='winter'){const z=(2+rnd()*4).toFixed(1);h+=`<i class="p" style="left:${l}%;width:${z}px;height:${z}px;background:#fff;opacity:.85;animation-duration:${d}s;animation-delay:${dl}s;--dx:${dx};--r:${r}"></i>`}
+    if(s.k==='spring')h+=`<i class="p petal" style="left:${l}%;width:9px;height:7px;background:#f48fb1;animation-duration:${d}s;animation-delay:${dl}s;--dx:${dx};--r:${r}"></i>`;
+    if(s.k==='autumn')h+=`<i class="p leaf" style="left:${l}%;width:12px;height:12px;background:${['#e07a1f','#c8553d','#f2a541','#8c2f1e'][i%4]};animation-duration:${d}s;animation-delay:${dl}s;--dx:${dx};--r:${r}"></i>`;}
+  if(s.k==='summer')for(let i=0;i<14;i++)h+=`<i class="spark" style="left:${(rnd()*100).toFixed(1)}%;bottom:${(2+rnd()*5).toFixed(1)}px;animation-delay:${(rnd()*2.4).toFixed(2)}s"></i>`;
+  return h}
+const chip=(s,on,dot,txt,n)=>`<span class="chip${on?' on':''}" style="${on?`border-color:${s.acc};background:${s.acc}1f`:''}"><span class="dot" style="background:${dot}"></span>${txt}${n?` <small style="color:var(--mute)">${n}</small>`:''}</span>`;
+function header(s){return `<div class="hdr" style="color:${s.ink};--hb:${s.hb}">
+  <div class="sky" style="background:${s.sky}"></div><div class="fx">${fx(s)}</div>${city(s)}<div class="fx front">${parts(s)}</div>
+  <div class="bar1"><div class="brand"><h3>Rauchfrei Berlin</h3><p>${s.tag}</p></div>
+    <div class="act"><div class="lang"><b class="on"><em>DE</em></b><b>EN</b></div><span class="btn" style="background:${s.btn[0]};color:${s.btn[1]}">Ort vorschlagen</span></div></div>
+  </div>
+  <div class="filters">${chip(s,1,'#0a8f6a','Rauchfrei',486)}${chip(s,1,'#d99a00','Innen rauchfrei',437)}${chip(s,0,'#3b6fd8','Raucherraum',76)}${chip(s,0,'#c4372b','Rauchen erlaubt',414)}<span class="chip" style="border-color:${s.acc};color:${s.acct||s.acc};font-weight:600">Jetzt geöffnet</span></div>
+  <div class="sw">Colours: ${s.swatch.map(c=>`<i style="background:${c}" title="${c}"></i>`).join('')}</div>`}
+const now=new Date().getMonth();
+document.getElementById('jump').innerHTML=S.map(s=>`<a href="#${s.k}"><i style="background:${s.acc}"></i>${s.name}</a>`).join('');
+document.getElementById('list').innerHTML=S.map(s=>`<section class="ex" id="${s.k}"><div class="lab"><h2>${s.name}</h2><span>${s.months}</span>${s.m.includes(now)?'<b class="now">Shown now</b>':''}</div><div class="frame">${header(s)}</div></section>`).join('');
+}
+</script>
+</body>
+</html>

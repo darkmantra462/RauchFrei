@@ -1,0 +1,102 @@
+{
+  "city_id": "berlin",
+  "total": 4606,
+  "by_status": {
+    "unknown": 3193,
+    "smoking allowed": 414,
+    "smoke-free": 486,
+    "outdoor only": 437,
+    "separate room": 76
+  },
+  "by_category": {
+    "cafe": 2614,
+    "pub": 886,
+    "bar": 986,
+    "biergarten": 120
+  },
+  "share_unknown": 0.693,
+  "by_district": {
+    "Charlottenburg-Wilmersdorf": {
+      "unknown": 500,
+      "smoking allowed": 22,
+      "smoke-free": 32,
+      "outdoor only": 37,
+      "separate room": 2
+    },
+    "Friedrichshain-Kreuzberg": {
+      "unknown": 421,
+      "smoking allowed": 110,
+      "outdoor only": 103,
+      "smoke-free": 99,
+      "separate room": 13
+    },
+    "Lichtenberg": {
+      "smoking allowed": 17,
+      "unknown": 92,
+      "outdoor only": 16,
+      "separate room": 3,
+      "smoke-free": 6
+    },
+    "Marzahn-Hellersdorf": {
+      "unknown": 74,
+      "outdoor only": 4,
+      "smoking allowed": 2
+    },
+    "Mitte": {
+      "smoke-free": 272,
+      "unknown": 485,
+      "outdoor only": 117,
+      "smoking allowed": 77,
+      "separate room": 20
+    },
+    "Neukölln": {
+      "unknown": 406,
+      "outdoor only": 24,
+      "separate room": 18,
+      "smoking allowed": 47,
+      "smoke-free": 6
+    },
+    "Pankow": {
+      "unknown": 375,
+      "smoke-free": 34,
+      "smoking allowed": 49,
+      "outdoor only": 51,
+      "separate room": 5
+    },
+    "Reinickendorf": {
+      "unknown": 115,
+      "outdoor only": 10,
+      "smoking allowed": 13,
+      "smoke-free": 4,
+      "separate room": 1
+    },
+    "Spandau": {
+      "unknown": 111,
+      "smoking allowed": 12,
+      "smoke-free": 2,
+      "separate room": 4,
+      "outdoor only": 1
+    },
+    "Steglitz-Zehlendorf": {
+      "unknown": 158,
+      "outdoor only": 21,
+      "smoke-free": 11,
+      "smoking allowed": 10,
+      "separate room": 2
+    },
+    "Tempelhof-Schöneberg": {
+      "unknown": 321,
+      "smoking allowed": 36,
+      "outdoor only": 41,
+      "smoke-free": 17,
+      "separate room": 7
+    },
+    "Treptow-Köpenick": {
+      "smoking allowed": 19,
+      "unknown": 135,
+      "outdoor only": 12,
+      "smoke-free": 3,
+      "separate room": 1
+    }
+  }
+}

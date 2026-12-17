@@ -1,0 +1,5 @@
+.env
+.env.*
+*.osm.pbf
+node_modules/
+.DS_Store

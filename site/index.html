@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smoke-free Berlin</title>
+<meta name="claude:search" content="A map and list, in German and English with a seasonal Berlin skyline header, for finding smoke-free bars, cafes, pubs and beer gardens in Berlin, built on OpenStreetMap data. People filter by smoking status, venue type, neighbourhood or district and open now, open a venue page, and report a venue's smoking status or suggest a new place. It looks like a city-guide map app with coloured dots and a side list.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2229%22%20fill%3D%22%23fff%22/%3E%3Crect%20x%3D%2210%22%20y%3D%2228%22%20width%3D%2234%22%20height%3D%229%22%20rx%3D%221.5%22%20fill%3D%22%23f2efe9%22%20stroke%3D%22%232b2b2b%22%20stroke-width%3D%221.5%22/%3E%3Crect%20x%3D%2235%22%20y%3D%2228%22%20width%3D%229%22%20height%3D%229%22%20fill%3D%22%23e8a33d%22%20stroke%3D%22%232b2b2b%22%20stroke-width%3D%221.5%22/%3E%3Crect%20x%3D%2246%22%20y%3D%2228%22%20width%3D%224%22%20height%3D%229%22%20rx%3D%221%22%20fill%3D%22%23e4572e%22/%3E%3Cpath%20d%3D%22M48%2024c3-3-1-6%202-9M52%2025c3-3-1-6%202-9%22%20fill%3D%22none%22%20stroke%3D%22%239aa5ad%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2227%22%20fill%3D%22none%22%20stroke%3D%22%23d62828%22%20stroke-width%3D%226%22/%3E%3Cpath%20d%3D%22M13%2013L51%2051%22%20stroke%3D%22%23d62828%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1416);--ink:light-dark(#12171a,#e8eef0);--mute:light-dark(#5b6670,#9aa7ae);--line:light-dark(#e1e6e9,#263036);
+--panel:light-dark(#f4f7f8,#161d20);--brand:#0a6e78;--brand-ink:#fff;--accent:#e4572e;
+--free:#0a8f6a;--room:#3b6fd8;--out:#d99a00;--smoke:#c4372b;--unk:light-dark(#9aa5ad,#66737b);
+--land:light-dark(#f2efe9,#1a2124);--water:light-dark(#a9d3e6,#1d3a4a);--park:light-dark(#dbe8cf,#1d2b22);--road:light-dark(#ffffff,#2c363b);--roadc:light-dark(#d6d0c4,#3a464c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
+header{position:relative;overflow:hidden;isolation:isolate;min-height:178px;padding:16px 16px 0;color:var(--hdr-ink);display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;background:var(--brand)}
+header .sky{position:absolute;inset:0;z-index:-3}header .fx{position:absolute;inset:0;z-index:-2;pointer-events:none}header .fx.front{z-index:0}
+header svg.city{position:absolute;left:0;right:0;bottom:0;width:100%;height:118px;z-index:-1}
+header .brand{flex:1 1 300px}
+header h1{font-size:40px;display:flex;align-items:center;gap:12px}
+header .logo{flex:none;display:inline-flex;border-radius:50%;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+header p{margin:6px 0 0;font-size:15px;max-width:52ch}
+header h1,header p{text-shadow:0 0 10px var(--hdr-bg),0 0 3px var(--hdr-bg)}
+header .act{display:flex;gap:10px;align-items:center;position:relative;z-index:1}
+#lang{display:flex;border:1.5px solid currentColor;border-radius:22px;overflow:hidden}
+#lang button{min-height:40px;min-width:48px;border:0;background:transparent;color:inherit;font-weight:600}
+#lang button[aria-pressed=true]{background:var(--hdr-ink);color:var(--hdr-bg)}
+.p{position:absolute;top:-12px;border-radius:50%;animation:fall linear infinite}.leaf{border-radius:0 70% 0 70%}.petal{border-radius:60% 0 60% 0}
+@keyframes fall{to{transform:translate(var(--dx),300px) rotate(var(--r))}}
+.spark{position:absolute;width:4px;height:4px;border-radius:50%;background:#fff;animation:tw 2.4s ease-in-out infinite}@keyframes tw{0%,100%{opacity:.15}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.p,.spark{animation:none}.p{top:auto}}
+@media(max-width:600px){header{min-height:210px}header h1{font-size:32px}}
+#look{min-height:32px;border-radius:16px;border:1px solid var(--line);background:var(--bg);font-size:13px;padding:0 8px;margin-left:8px}
+label .lt{color:inherit;font-size:inherit;font-weight:500}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn{min-height:44px;padding:0 16px;border-radius:22px;border:0;background:var(--accent);color:var(--accent-ink,#fff);font-weight:600}
+.btn.ghost{background:transparent;color:inherit;border:1.5px solid currentColor}
+#bar{display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line);align-items:center;background:var(--bg)}
+.chip{min-height:40px;padding:0 12px;border-radius:20px;border:1.5px solid var(--line);background:var(--bg);display:inline-flex;align-items:center;gap:6px;font-size:15px}
+.chip[aria-pressed=true]{border-color:var(--acc,var(--ink));background:color-mix(in srgb,var(--acc,var(--ink)) 14%,var(--bg));font-weight:600}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;display:inline-block}
+.chip small{color:var(--mute);font-size:13px}
+#bar select,#bar input[type=search]{min-height:40px;border-radius:20px;border:1.5px solid var(--line);background:var(--bg);padding:0 12px}
+#bar input[type=search]{flex:1 1 180px}
+.sep{width:1px;align-self:stretch;background:var(--line)}
+main{flex:1;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:55vh auto;min-height:0}
+#map{background:var(--land);min-height:320px}
+#side{display:flex;flex-direction:column;min-height:0;border-top:1px solid var(--line)}
+@media(min-width:900px){main{grid-template-columns:400px minmax(0,1fr);grid-template-rows:minmax(0,1fr)}#side{order:-1;border-top:0;border-right:1px solid var(--line)}#map{min-height:0}}
+#count{padding:10px 16px;color:var(--mute);font-size:14px;border-bottom:1px solid var(--line)}
+#count b{color:var(--ink)}
+#list{list-style:none;margin:0;padding:0;overflow:auto;overflow-x:hidden;flex:1}
+#list li button{width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;align-items:baseline}
+#list li button:hover{background:var(--panel)}
+#list .sic{margin-top:1px}
+.sic{flex:none;display:block}
+.chip .sic{margin-left:-6px}
+#list .nm{font-weight:600}
+#list .meta{grid-column:2;color:var(--mute);font-size:14px}
+#list .hrs{grid-column:2;font-size:14px;display:flex;flex-wrap:wrap;gap:0 8px;align-items:baseline}
+#list .hrs.none{color:var(--mute);font-style:italic}
+#list .hs{font-weight:600}#list .hs:empty{display:none}
+#list .open .hs{color:var(--free)}#list .closed .hs{color:var(--smoke)}
+.badge{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:10px;color:#fff}
+#more{margin:12px 16px}
+#detail{position:fixed;inset:0 0 0 auto;width:min(440px,100%);background:var(--bg);box-shadow:-8px 0 30px rgba(0,0,0,.2);z-index:1000;overflow:auto;transform:translateX(105%);transition:transform .2s}
+#detail.open{transform:none}
+#detail .hd{padding:20px 20px 16px;color:#fff}
+#detail .hd h2{font-size:34px;margin:8px 0 6px}
+#detail .bd{padding:16px 20px 32px}
+#detail dl{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:8px 12px;margin:0 0 20px}
+#detail dt{color:var(--mute)}#detail dd{margin:0;overflow-wrap:anywhere}
+#detail a{color:light-dark(var(--brand),#9fd8e2)}
+#detail .exth{font-size:20px;margin:0 0 8px}
+.ext{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+.ext a{min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:22px;border:1.5px solid var(--line);text-decoration:none;font-weight:600;color:var(--ink)!important}
+.ext a:hover{border-color:var(--ink)}
+.x{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:22px;border:0;background:rgba(0,0,0,.25);color:#fff;font-size:22px}
+.note{background:var(--panel);border-radius:10px;padding:12px 14px;font-size:15px;margin:0 0 16px}
+dialog{border:0;border-radius:14px;padding:0;width:min(520px,calc(100% - 24px));background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(10,20,25,.55)}
+dialog form{padding:20px;display:grid;gap:14px}
+dialog h2{font-size:28px}
+label{display:grid;gap:4px;font-weight:500}
+label span{color:var(--mute);font-weight:400;font-size:14px}
+dialog input,dialog select,dialog textarea{min-height:44px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);padding:8px 10px}
+fieldset{border:0;padding:0;margin:0;display:grid;gap:6px}
+legend{font-weight:500;margin-bottom:4px}
+.opt{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border:1.5px solid var(--line);border-radius:8px;font-weight:400}
+.opt:has(input:checked){border-color:var(--ink);background:var(--panel)}
+.opt input{min-height:0;width:18px;height:18px}
+.row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+#sent{padding:20px}
+#sent pre{white-space:pre-wrap;background:var(--panel);padding:12px;border-radius:8px;font-size:14px}
+.leaflet-container{background:var(--land);font:inherit}
+.leaflet-control-attribution{font-size:12px}
+.leaflet-tooltip{font:600 14px Barlow,sans-serif}
+.dlabel{background:none;border:0;box-shadow:none;color:var(--mute);font:600 13px "Barlow Semi Condensed",sans-serif;text-shadow:0 0 3px var(--land)}.hlabel{font-size:12px;color:var(--ink)}.dlabel::before{display:none}
+#loading{position:absolute;inset:auto 12px 12px auto;z-index:500;background:var(--bg);padding:8px 12px;border-radius:8px;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+#mapwrap{position:relative;display:grid}
+footer{font-size:13px;color:var(--mute);padding:8px 16px;border-top:1px solid var(--line)}
+@media(prefers-reduced-motion:reduce){#detail{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="sky" id="sky"></div><div class="fx" id="fx1"></div><div id="city"></div><div class="fx front" id="fx2"></div>
+  <div class="brand"><h1><span class="logo" aria-hidden="true"><svg width="44" height="44" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#fff"/><rect x="10" y="28" width="34" height="9" rx="1.5" fill="#f2efe9" stroke="#2b2b2b" stroke-width="1.5"/><rect x="35" y="28" width="9" height="9" fill="#e8a33d" stroke="#2b2b2b" stroke-width="1.5"/><rect x="46" y="28" width="4" height="9" rx="1" fill="#e4572e"/><path d="M48 24c3-3-1-6 2-9M52 25c3-3-1-6 2-9" fill="none" stroke="#9aa5ad" stroke-width="2" stroke-linecap="round"/><circle cx="32" cy="32" r="27" fill="none" stroke="#d62828" stroke-width="6"/><path d="M13 13L51 51" stroke="#d62828" stroke-width="6" stroke-linecap="round"/></svg></span><span data-i="title">Smoke-free Berlin</span></h1>
+  <p data-i="intro">Bars, cafés, pubs and beer gardens where you can breathe. Status comes from OpenStreetMap and from people like you.</p></div>
+  <div class="act"><div id="lang" role="group" aria-label="Language / Sprache"><button type="button" data-l="de" lang="de">DE</button><button type="button" data-l="en" lang="en">EN</button></div>
+  <button class="btn" id="suggest" type="button" data-i="suggest">Suggest a place</button></div>
+</header>
+<div id="bar" role="toolbar" aria-label="Filters" data-ia="filters">
+  <span id="chips"></span>
+  <span class="sep"></span>
+  <span id="cats"></span>
+  <select id="district" aria-label="Neighbourhood or district" data-ia="area"></select>
+  <button class="chip" id="opennow" type="button" aria-pressed="false" data-i="opennow">Open now</button>
+  <input type="search" id="q" placeholder="Search name or street" aria-label="Search" data-ip="search" data-ia="search">
+</div>
+<main>
+  <div id="mapwrap"><div id="map" aria-label="Map of venues" data-ia="mapl"></div><div id="loading" data-i="loadmap">Loading map…</div></div>
+  <section id="side" aria-label="Venue list" data-ia="listl">
+    <div id="count" data-i="loadv">Loading venues…</div>
+    <ul id="list"></ul>
+  </section>
+</main>
+<footer><span data-i="foot1">Map and venue data ©</span> <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a><span data-i="foot2"> contributors, ODbL. Prototype: reports are saved for review, not published straight away.</span>
+<select id="look" aria-label="Look"></select></footer>
+
+<aside id="detail" aria-label="Venue details" data-ia="detl" aria-hidden="true"></aside>
+
+<dialog id="report">
+  <form id="rf" method="dialog">
+    <h2 id="rtitle">Report smoking status</h2>
+    <div id="rvenue" class="note"></div>
+    <div id="newfields" hidden style="display:grid;gap:14px">
+      <label><span data-i="f_name" class="lt">Name of the place</span><input id="r_name" autocomplete="off"></label>
+      <label><span data-i="f_addr" class="lt">Address</span><input id="r_addr" autocomplete="off" placeholder="Street and number, postcode" data-ip="f_addrph"></label>
+      <label><span data-i="f_type" class="lt">Type</span><select id="r_cat"><option value="cafe" data-i="cat.cafe">Café</option><option value="bar" data-i="cat.bar">Bar</option><option value="pub" data-i="cat.pub">Pub</option><option value="biergarten" data-i="cat.biergarten">Beer garden</option></select></label>
+    </div>
+    <fieldset id="r_status">
+      <legend data-i="f_saw">What did you see?</legend>
+    </fieldset>
+    <label><span data-i="f_when" class="lt">When were you there?</span><input type="date" id="r_date"></label>
+    <label><span data-i="f_else" class="lt">Anything else?</span> <span data-i="f_elseh">Optional, e.g. "smoking only after 22:00", "ashtrays on the bar"</span><textarea id="r_note" rows="3"></textarea></label>
+    <div class="row"><button class="btn ghost" type="button" id="rcancel" data-i="cancel">Cancel</button><button class="btn" type="submit" id="rsend" data-i="send">Send report</button></div>
+  </form>
+  <div id="sent" hidden></div>
+</dialog>
+
+<script>
+{
+const S=[
+ {k:'winter',name:'Winter',months:'December to February',m:[11,0,1],
+  sky:'linear-gradient(180deg,#0e1a3a 0%,#22396b 60%,#3c5a8f 100%)',back:'#2c4676',front:'#0b1530',water:'#1b2f57',hi:'#ffd166',ink:'#ffffff',hb:'#0e1a3a',
+  btn:['#ffd166','#1a1400'],acc:'#ffd166',acct:'#8a6100',tag:'Glühwein season: find a warm, smoke-free spot',swatch:['#0e1a3a','#3c5a8f','#ffd166','#e8eef7']},
+ {k:'spring',name:'Spring',months:'March to May',m:[2,3,4],
+  sky:'linear-gradient(180deg,#fde2ea 0%,#fff1e6 55%,#d9f2e6 100%)',back:'#a9d8c4',front:'#2f6b5a',water:'#8fcfc0',hi:'#f06b98',ink:'#1d3b33',hb:'#fde2ea',
+  btn:['#e0457b','#ffffff'],acc:'#e0457b',tag:'Cherry blossoms out, terraces open',swatch:['#fde2ea','#d9f2e6','#e0457b','#2f6b5a']},
+ {k:'summer',name:'Summer',months:'June to August',m:[5,6,7],
+  sky:'linear-gradient(180deg,#38b6e8 0%,#7fd3f0 55%,#ffe08a 100%)',back:'#5aa6c4',front:'#0b4f6c',water:'#1d86b0',hi:'#ffb703',ink:'#062a3a',hb:'#7fd3f0',
+  btn:['#ff7a1a','#ffffff'],acc:'#ff7a1a',tag:'Beer gardens and Spree evenings, minus the smoke',swatch:['#38b6e8','#ffe08a','#ff7a1a','#0b4f6c']},
+ {k:'autumn',name:'Autumn',months:'September to November',m:[8,9,10],
+  sky:'linear-gradient(180deg,#f7b267 0%,#f79d65 50%,#c8553d 100%)',back:'#b5573c',front:'#4a1f1a',water:'#7a3326',hi:'#ffe0a3',ink:'#2a0f0b',hb:'#f7b267',
+  btn:['#4a1f1a','#ffe0a3'],acc:'#9c2f1e',tag:'Cosy cafés for grey afternoons',swatch:['#f7b267','#c8553d','#4a1f1a','#ffe0a3']}];
+
+// deterministic random
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+
+// Berlin skyline, viewBox 1200x200, ground at 188
+function city(s){
+  seed=11;let back='';
+  for(let x=0;x<1200;){const w=30+rnd()*50,h=40+rnd()*60;back+=`<rect x="${x.toFixed(0)}" y="${(188-h).toFixed(0)}" width="${w.toFixed(0)}" height="${h.toFixed(0)}"/>`;x+=w+2+rnd()*8}
+  // a crane, very Berlin
+  back+=`<path d="M712 188V58h5v130zM660 60h120v5H660zM714 58l-30-14h4l26 12zM770 65v30h2V65z"/>`;
+  const f=[];
+  // Brandenburg Gate
+  f.push(`<rect x="132" y="122" width="156" height="8"/><rect x="138" y="130" width="144" height="16"/><path d="M198 122v-14h24v14zM203 108l7-10 7 10z"/>`);
+  for(let i=0;i<6;i++)f.push(`<rect x="${145+i*25}" y="146" width="10" height="42"/>`);
+  f.push(`<rect x="104" y="160" width="30" height="28"/><rect x="286" y="160" width="30" height="28"/>`);
+  // Reichstag with glass dome
+  f.push(`<rect x="360" y="140" width="180" height="48"/><rect x="356" y="126" width="28" height="62"/><rect x="516" y="126" width="28" height="62"/><path d="M418 140a32 32 0 0 1 64 0z" fill-opacity=".85"/><path d="M425 140h50" stroke="${s.hi}" stroke-width="1.5" opacity=".6"/>`);
+  // Berliner Dom
+  f.push(`<rect x="578" y="134" width="124" height="54"/><rect x="618" y="110" width="44" height="26"/><path d="M612 112a28 28 0 0 1 56 0z"/><rect x="636" y="72" width="8" height="14"/><rect x="639" y="62" width="2" height="12"/><path d="M582 134a10 10 0 0 1 20 0zM678 134a10 10 0 0 1 20 0z"/>`);
+  // Fernsehturm
+  f.push(`<path d="M793 188l4-122h6l4 122z"/><circle cx="800" cy="62" r="18"/><rect x="796" y="82" width="8" height="4"/><rect x="797" y="20" width="6" height="26"/><rect x="799" y="0" width="2" height="22"/><circle cx="800" cy="62" r="18" fill="none" stroke="${s.hi}" stroke-width="1.2" stroke-dasharray="2 4" opacity=".7"/>`);
+  // Oberbaum Bridge with towers and arches
+  f.push(`<path d="M920 168h260v8H920z"/><path d="M1012 168v-46h20v46zM1010 122l12-22 12 22zM1068 168v-46h20v46zM1066 122l12-22 12 22z"/>`);
+  for(let i=0;i<7;i++){const x=924+i*36;f.push(`<path d="M${x} 176h36v12h-4a14 10 0 0 0-28 0h-4z"/>`)}
+  // the U-Bahn on the bridge
+  f.push(`<rect x="1094" y="158" width="58" height="10" rx="3" fill="${s.k==='winter'?'#ffd166':'#f4c430'}"/>`);
+  // water with highlights
+  let water=`<rect x="0" y="186" width="1200" height="14" fill="${s.water}"/>`;
+  for(let i=0;i<26;i++){const x=rnd()*1180;water+=`<rect x="${x.toFixed(0)}" y="${(190+rnd()*7).toFixed(0)}" width="${(10+rnd()*24).toFixed(0)}" height="1.5" fill="${s.hi}" opacity=".45"/>`}
+  // seasonal foreground
+  let extra='';
+  if(s.k==='winter'){ // Christmas market lights + stalls
+    extra+=`<path d="M0 150 Q150 170 300 150 T600 150 T900 150 T1200 150" fill="none" stroke="${s.front}" stroke-width="1"/>`;
+    for(let i=0;i<60;i++){const x=i*20+5,y=150+10*Math.sin(i*20/300*Math.PI*1)*1;extra+=`<circle cx="${x}" cy="${(158+8*Math.sin((x/300)*Math.PI)).toFixed(1)}" r="2.4" fill="${s.hi}"/>`}
+    extra+=`<path d="M40 188v-16l18-10 18 10v16zM330 188v-16l18-10 18 10v16zM860 188v-16l18-10 18 10v16z" fill="${s.front}"/><path d="M52 176h12v6H52zM342 176h12v6h-12zM872 176h12v6h-12z" fill="${s.hi}"/>`;
+    extra+=`<path d="M246 188l14-34 14 34z" fill="#1f5c45"/><circle cx="260" cy="152" r="2.5" fill="${s.hi}"/>`;}
+  if(s.k==='spring'){ // cherry trees
+    for(const [x,sc] of [[30,1.1],[330,.9],[565,.8],[880,1],[1180,1.2]]){extra+=`<rect x="${x-3}" y="${188-40*sc}" width="6" height="${40*sc}" fill="#6b4b3e"/>`;
+      for(let i=0;i<9;i++)extra+=`<circle cx="${(x+(rnd()-.5)*56*sc).toFixed(0)}" cy="${(188-44*sc+(rnd()-.5)*30*sc).toFixed(0)}" r="${(10+rnd()*9)*sc}" fill="${['#f7a8c4','#f48fb1','#fbc6d8'][i%3]}"/>`}}
+  if(s.k==='summer'){ // beer garden umbrellas + boat
+    for(const x of [40,95,320,870]){extra+=`<rect x="${x-1.5}" y="160" width="3" height="28" fill="${s.front}"/><path d="M${x-20} 162a20 12 0 0 1 40 0z" fill="${['#ff7a1a','#ffffff','#ffb703','#e63946'][x%4]}"/>`}
+    extra+=`<path d="M470 190h80l-8 8h-64z" fill="#ffffff"/><rect x="488" y="182" width="40" height="8" fill="#ffffff"/><rect x="492" y="184" width="32" height="3" fill="${s.water}"/>`;
+    extra+=`<path d="M300 40l8 5 8-5M330 30l6 4 6-4M960 50l8 5 8-5" stroke="${s.front}" stroke-width="2" fill="none"/>`;}
+  if(s.k==='autumn'){ // round orange trees
+    for(const [x,sc] of [[40,1],[330,1.1],[870,.9],[1180,1.1]]){extra+=`<rect x="${x-3}" y="${188-34*sc}" width="6" height="${34*sc}" fill="${s.front}"/>`;
+      for(let i=0;i<6;i++)extra+=`<circle cx="${(x+(rnd()-.5)*44*sc).toFixed(0)}" cy="${(188-42*sc+(rnd()-.5)*24*sc).toFixed(0)}" r="${(11+rnd()*8)*sc}" fill="${['#e07a1f','#c8553d','#f2a541'][i%3]}"/>`}}
+  return `<svg class="city" viewBox="0 0 1200 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <g fill="${s.back}" opacity=".75">${back}</g><g fill="${s.front}">${f.join('')}</g>${water}${extra}</svg>`;
+}
+function fx(s){seed=99;let h='';
+  if(s.k==='winter'){h+=`<div style="position:absolute;right:24%;top:64px;width:40px;height:40px;border-radius:50%;background:#f4f1de;box-shadow:0 0 40px 8px rgba(255,241,200,.35)"></div>`;
+    for(let i=0;i<30;i++)h+=`<i class="spark" style="left:${(rnd()*100).toFixed(1)}%;top:${(rnd()*45).toFixed(1)}%;animation-delay:${(rnd()*2.4).toFixed(2)}s;width:2px;height:2px"></i>`;}
+  if(s.k==='summer')h+=`<div style="position:absolute;right:10%;top:18px;width:84px;height:84px;border-radius:50%;background:radial-gradient(circle,#fff6c9 0%,#ffd23f 55%,rgba(255,210,63,0) 72%)"></div>`;
+  if(s.k==='autumn')h+=`<div style="position:absolute;left:58%;top:60px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,#ffe0a3 0%,rgba(255,224,163,.5) 40%,rgba(255,224,163,0) 70%)"></div>`;
+  return h}
+function parts(s){seed=5;let h='';const n={winter:46,spring:22,summer:0,autumn:18}[s.k];
+  for(let i=0;i<n;i++){const l=(rnd()*100).toFixed(1),d=(6+rnd()*8).toFixed(1),dl=(-rnd()*14).toFixed(1),dx=((rnd()-.5)*120).toFixed(0)+'px',r=(rnd()*540).toFixed(0)+'deg';
+    if(s.k==='winter'){const z=(2+rnd()*4).toFixed(1);h+=`<i class="p" style="left:${l}%;width:${z}px;height:${z}px;background:#fff;opacity:.85;animation-duration:${d}s;animation-delay:${dl}s;--dx:${dx};--r:${r}"></i>`}
+    if(s.k==='spring')h+=`<i class="p petal" style="left:${l}%;width:9px;height:7px;background:#f48fb1;animation-duration:${d}s;animation-delay:${dl}s;--dx:${dx};--r:${r}"></i>`;
+    if(s.k==='autumn')h+=`<i class="p leaf" style="left:${l}%;width:12px;height:12px;background:${['#e07a1f','#c8553d','#f2a541','#8c2f1e'][i%4]};animation-duration:${d}s;animation-delay:${dl}s;--dx:${dx};--r:${r}"></i>`;}
+  if(s.k==='summer')for(let i=0;i<14;i++)h+=`<i class="spark" style="left:${(rnd()*100).toFixed(1)}%;bottom:${(2+rnd()*5).toFixed(1)}px;animation-delay:${(rnd()*2.4).toFixed(2)}s"></i>`;
+  return h}
+
+// seasonal look: picked by month (Europe/Berlin), or fixed by the viewer in the footer
+const pick=()=>{let f='';try{f=localStorage.getItem('sfb-look')||''}catch(e){}
+  const m=+new Intl.DateTimeFormat('en',{timeZone:'Europe/Berlin',month:'numeric'}).format(new Date())-1;
+  return S.find(s=>s.k===f)||S.find(s=>s.m.includes(m))};
+window.applySeason=()=>{const s=pick(),r=document.documentElement.style;
+  r.setProperty('--brand',{winter:'#2b4c7e',spring:'#2f6b5a',summer:'#0b6a8f',autumn:'#9c2f1e'}[s.k]);
+  r.setProperty('--accent',s.btn[0]);r.setProperty('--accent-ink',s.btn[1]);r.setProperty('--acc',s.acct||s.acc);
+  r.setProperty('--hdr-ink',s.ink);r.setProperty('--hdr-bg',s.hb);
+  document.getElementById('sky').style.background=s.sky;document.getElementById('fx1').innerHTML=fx(s);
+  document.getElementById('city').innerHTML=city(s);document.getElementById('fx2').innerHTML=parts(s);
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content',s.hb)};
+window.SEASONS=S;applySeason();
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+const T={
+en:{title:'Smoke-free Berlin',intro:'Bars, cafés, pubs and beer gardens where you can breathe. Status comes from OpenStreetMap and from people like you.',suggest:'Suggest a place',filters:'Filters',area:'Neighbourhood or district',opennow:'Open now',search:'Search name or street',mapl:'Map of venues',listl:'Venue list',detl:'Venue details',loadmap:'Loading map…',loadv:'Loading venues…',mapfail:'Basemap did not load. Venues still work.',vfail:'Venue data did not load. Reload the page to try again.',
+ foot1:'Map and venue data ©',foot2:' contributors, ODbL. Prototype: reports are saved for review, not published straight away.',osmc:' contributors',
+ 'st.smoke-free':'Smoke-free','st.outdoor only':'Smoke-free inside','st.separate room':'Separate room','st.smoking allowed':'Smoking allowed','st.unknown':'Unknown',
+ 'sl.smoke-free':'No smoking anywhere inside','sl.outdoor only':'Smoking only outside (terrace, street)','sl.separate room':'Smoking allowed in a closed-off room','sl.smoking allowed':'Smoking allowed inside (Raucherkneipe)','sl.unknown':'Nobody has reported it yet',
+ 'cats.cafe':'Cafés','cats.bar':'Bars','cats.pub':'Pubs','cats.biergarten':'Beer gardens','cat.cafe':'Café','cat.bar':'Bar','cat.pub':'Pub','cat.biergarten':'Beer garden',
+ 'un.cafe':'Unnamed café','un.bar':'Unnamed bar','un.pub':'Unnamed pub','un.biergarten':'Unnamed beer garden',
+ allberlin:'All of Berlin',allof:'All of {d}',other:'Other parts ({n} small areas, {p} places)',
+ inview:'<b>{a}</b> in this map view · {b} match your filters',ohnote:' · open now uses posted hours',open:'open now',closed:'closed now',more:'Show more',
+ none:'Nothing here with these filters. Zoom out, or turn on “Unknown” to see places nobody has reported yet.',
+ d_type:'Type',d_addr:'Address',d_area:'Area',d_oh:'Opening hours',d_out:'Outdoor seating',d_wc:'Wheelchair',d_tel:'Phone',d_so:'Smoking outside',d_cd:'Status checked',d_e:'Last OSM edit',d_web:'Website',d_src:'Source',close:'Close',
+ unk:'Nobody has told us yet whether people smoke here. Been there? Your report fills the gap.',report:'Report smoking status',
+ f_name:'Name of the place',f_addr:'Address',f_addrph:'Street and number, postcode',f_type:'Type',f_saw:'What did you see?',f_pick:'What did you see? Pick one',f_when:'When were you there?',f_else:'Anything else?',f_elseh:'Optional, e.g. “smoking only after 22:00”, “ashtrays on the bar”',
+ notsure:'Not sure',cancel:'Cancel',send:'Send report',listed:'now listed as',
+ ok_h:'Thanks, report saved',ok_p:'It goes into the review queue. Once checked, the map updates for everyone.',done:'Done',
+ no_h:'Couldn’t save it here',no_p:'This preview can’t store reports for you right now. Copy it and send it to us instead:',copy:'Copy',copied:'Copied',copyfail:'Select the text to copy',
+ ext:'Photos and reviews',gmaps:'Google Maps',look:'Look',auto:'By month',winter:'Winter',spring:'Spring',summer:'Summer',autumn:'Autumn',today:'Today',ctoday:'Closed today',until:'until {t}',nohours:'No opening hours listed yet',hours:'Hours',x_status:'Status report',x_new:'New place',x_st:'Status',x_vis:'Visited',x_note:'Note',x_venue:'Venue',x_unnamed:'(unnamed)'},
+de:{title:'Rauchfrei Berlin',intro:'Bars, Cafés, Kneipen und Biergärten, in denen du frei atmen kannst. Der Status kommt aus OpenStreetMap und von Leuten wie dir.',suggest:'Ort vorschlagen',filters:'Filter',area:'Ortsteil oder Bezirk',opennow:'Jetzt geöffnet',search:'Name oder Straße suchen',mapl:'Karte der Lokale',listl:'Liste der Lokale',detl:'Details zum Lokal',loadmap:'Karte wird geladen…',loadv:'Lokale werden geladen…',mapfail:'Die Grundkarte wurde nicht geladen. Die Lokale funktionieren trotzdem.',vfail:'Die Daten wurden nicht geladen. Bitte lade die Seite neu.',
+ foot1:'Karten- und Lokaldaten ©',foot2:'-Mitwirkende, ODbL. Prototyp: Meldungen werden erst geprüft und nicht sofort veröffentlicht.',osmc:'-Mitwirkende',
+ 'st.smoke-free':'Rauchfrei','st.outdoor only':'Innen rauchfrei','st.separate room':'Raucherraum','st.smoking allowed':'Rauchen erlaubt','st.unknown':'Unbekannt',
+ 'sl.smoke-free':'Drinnen wird nirgends geraucht','sl.outdoor only':'Rauchen nur draußen (Terrasse, Straße)','sl.separate room':'Rauchen in einem abgetrennten Raum erlaubt','sl.smoking allowed':'Rauchen drinnen erlaubt (Raucherkneipe)','sl.unknown':'Noch hat niemand etwas gemeldet',
+ 'cats.cafe':'Cafés','cats.bar':'Bars','cats.pub':'Kneipen','cats.biergarten':'Biergärten','cat.cafe':'Café','cat.bar':'Bar','cat.pub':'Kneipe','cat.biergarten':'Biergarten',
+ 'un.cafe':'Café ohne Namen','un.bar':'Bar ohne Namen','un.pub':'Kneipe ohne Namen','un.biergarten':'Biergarten ohne Namen',
+ allberlin:'Ganz Berlin',allof:'Ganz {d}',other:'Weitere Ortsteile ({n} kleine, {p} Orte)',
+ inview:'<b>{a}</b> im Kartenausschnitt · {b} passen zu deinen Filtern',ohnote:' · „Jetzt geöffnet“ nutzt die eingetragenen Zeiten',open:'jetzt geöffnet',closed:'jetzt geschlossen',more:'Mehr anzeigen',
+ none:'Mit diesen Filtern gibt es hier nichts. Zoome heraus oder schalte „Unbekannt“ ein, um Orte zu sehen, die noch niemand gemeldet hat.',
+ d_type:'Art',d_addr:'Adresse',d_area:'Gegend',d_oh:'Öffnungszeiten',d_out:'Außenplätze',d_wc:'Rollstuhl',d_tel:'Telefon',d_so:'Rauchen draußen',d_cd:'Status geprüft',d_e:'Letzte OSM-Änderung',d_web:'Website',d_src:'Quelle',close:'Schließen',
+ unk:'Wir wissen noch nicht, ob hier geraucht wird. Warst du schon dort? Deine Meldung schließt die Lücke.',report:'Rauchstatus melden',
+ f_name:'Name des Orts',f_addr:'Adresse',f_addrph:'Straße und Hausnummer, PLZ',f_type:'Art',f_saw:'Was hast du gesehen?',f_pick:'Was hast du gesehen? Bitte eins auswählen',f_when:'Wann warst du dort?',f_else:'Sonst noch etwas?',f_elseh:'Optional, z. B. „Rauchen erst ab 22 Uhr“, „Aschenbecher auf der Theke“',
+ notsure:'Weiß nicht genau',cancel:'Abbrechen',send:'Meldung senden',listed:'derzeit eingetragen als',
+ ok_h:'Danke, Meldung gespeichert',ok_p:'Sie wird geprüft. Danach wird die Karte für alle aktualisiert.',done:'Fertig',
+ no_h:'Konnte hier nicht gespeichert werden',no_p:'Diese Vorschau kann deine Meldung gerade nicht speichern. Kopiere sie und schick sie uns:',copy:'Kopieren',copied:'Kopiert',copyfail:'Text markieren, um ihn zu kopieren',
+ ext:'Fotos und Bewertungen',gmaps:'Google Maps',look:'Aussehen',auto:'Nach Monat',winter:'Winter',spring:'Frühling',summer:'Sommer',autumn:'Herbst',today:'Heute',ctoday:'Heute geschlossen',until:'bis {t}',nohours:'Noch keine Öffnungszeiten eingetragen',hours:'Öffnungszeiten',x_status:'Statusmeldung',x_new:'Neuer Ort',x_st:'Status',x_vis:'Besucht am',x_note:'Notiz',x_venue:'Lokal',x_unnamed:'(ohne Namen)'}};
+const VAL={'yes':{de:'ja',en:'yes'},'no':{de:'nein',en:'no'},'limited':{de:'eingeschränkt',en:'limited'}};
+let lang='de';try{const sl=localStorage.getItem('sfb-lang');lang=sl==='en'||sl==='de'?sl:((navigator.language||'').toLowerCase().startsWith('de')?'de':'en')}catch(e){lang=(navigator.language||'').toLowerCase().startsWith('de')?'de':'en'}
+const t=(k,vars)=>{let x=T[lang][k]??T.en[k]??k;if(vars)for(const n in vars)x=x.split('{'+n+'}').join(vars[n]);return x};
+const nf=n=>n.toLocaleString(lang==='de'?'de-DE':'en-GB');
+const sl=k=>t('st.'+k),slong=k=>t('sl.'+k),cn=k=>t('cat.'+k),unnamed=v=>v.n||t('un.'+v.c),yv=x=>VAL[x]?VAL[x][lang]:x;
+const STATUS=[
+  {k:'smoke-free',c:'var(--free)',hex:'#0a8f6a'},
+  {k:'outdoor only',c:'var(--out)',hex:'#d99a00'},
+  {k:'separate room',c:'var(--room)',hex:'#3b6fd8'},
+  {k:'smoking allowed',c:'var(--smoke)',hex:'#c4372b'},
+  {k:'unknown',c:'var(--unk)',hex:'#9aa5ad'}];
+const SM=Object.fromEntries(STATUS.map(s=>[s.k,s]));
+const CATS=['cafe','bar','pub','biergarten'].map(k=>({k}));
+// status icons: white glyph on the status colour
+const CIG='<rect x="4.5" y="11" width="11" height="3" rx=".6" fill="#fff"/><rect x="15.5" y="11" width="3.5" height="3" rx=".6" fill="#fff" opacity=".7"/>';
+const SMOKE='<path d="M17.5 9.2c1.2-1.1-.2-2 .9-3.2M20 9.2c1.2-1.1-.2-2 .9-3.2" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/>';
+const GLYPH={
+ 'smoke-free':CIG+'<path d="M6 6l12 12" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>',
+ 'outdoor only':'<path d="M4.8 11.5 12 5.6l7.2 5.9V18.6H4.8z" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="14.2" r="2.9" fill="none" stroke="#fff" stroke-width="1.4"/><path d="M10 12.2l4 4" stroke="#fff" stroke-width="1.4"/>',
+ 'separate room':'<rect x="4.5" y="6" width="15" height="12.5" rx="1" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M11 6v12.5" stroke="#fff" stroke-width="1.6"/><rect x="12.6" y="13.2" width="5" height="1.9" fill="#fff"/><path d="M16.3 11.6c.8-.7-.1-1.3.6-2.1" fill="none" stroke="#fff" stroke-width="1.1" stroke-linecap="round"/>',
+ 'smoking allowed':'<g transform="rotate(-28 12 14)"><rect x="4" y="14" width="11" height="3" rx=".6" fill="#fff"/><rect x="15" y="14" width="3.5" height="3" rx=".6" fill="#fff" opacity=".7"/></g><path d="M16.6 8.6c1.6-1.4-.4-2.6 1.1-4.1M19.4 9.8c1.6-1.4-.4-2.6 1.1-4.1" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>',
+ 'unknown':'<text x="12" y="17" text-anchor="middle" font-family="Barlow,sans-serif" font-weight="700" font-size="14" fill="#fff">?</text>'};
+const icon=(k,size=22)=>`<svg class="sic" width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="${SM[k].hex}"/>${GLYPH[k]}</svg>`;
+
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let saved={};try{saved=JSON.parse(localStorage.getItem('sfb-filters')||'{}')}catch(e){}
+const F={status:new Set(saved.status||['smoke-free','outdoor only']),cats:new Set(saved.cats||CATS.map(c=>c.k)),area:saved.area||(saved.district?'d:'+saved.district:''),open:false,q:''};
+const save=()=>{try{localStorage.setItem('sfb-filters',JSON.stringify({status:[...F.status],cats:[...F.cats],area:F.area}))}catch(e){}};
+let V=[],byHash={},markers=[],shown=[],limit=60,current=null;
+
+// ---------- map ----------
+const map=L.map('map',{preferCanvas:true,zoomControl:true,minZoom:10,maxZoom:18}).setView([52.515,13.40],12);
+map.attributionControl.setPrefix(false);let attr='';
+map.setMaxBounds([[52.2,12.9],[52.8,13.9]]);
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const baseR=L.canvas({padding:.5}),dotR=L.canvas({padding:.5});
+let baseLayer=null;
+function styleBase(f){const p=f.properties,dark=matchMedia('(prefers-color-scheme: dark)').matches&&document.documentElement.dataset.theme!=='light'||document.documentElement.dataset.theme==='dark';
+  const C=dark?{land:'#1a2124',water:'#1d3a4a',park:'#1d2b22',road:'#3a464c',road2:'#2c363b',rail:'#4a555b',line:'#55636a'}:{land:'#f2efe9',water:'#a9d3e6',park:'#d8e6cb',road:'#f1b866',road2:'#ffffff',rail:'#a7a29a',line:'#9b948a'};
+  if(p.k==='district')return{color:C.line,weight:1.4,dashArray:'5 4',fill:false};
+  if(p.k==='hood')return{color:C.line,weight:.7,opacity:.45,dashArray:'2 3',fill:false};
+  if(p.k==='water')return{stroke:false,fillColor:C.water,fillOpacity:1};
+  if(p.k==='park')return{stroke:false,fillColor:C.park,fillOpacity:1};
+  if(p.k==='rail')return{color:C.rail,weight:1.2,dashArray:'6 3'};
+  if(p.k==='road')return{color:p.l===1?C.road:C.road2,weight:p.l===1?3.5:p.l===2?2.5:1.5,opacity:p.l===3&&!dark?1:.9};
+  return{}}
+const order={park:0,water:1,road:2,rail:3,hood:4,district:5};
+let dLabels=[],hLabels=[],BIG=null;
+function drawLabels(){const z=map.getZoom();dLabels.forEach(t=>z<12?t.addTo(map):t.remove());
+  hLabels.forEach(({n,t})=>(z>=14||(z>=12&&(!BIG||BIG.has(n))))?t.addTo(map):t.remove())}
+map.on('zoomend',drawLabels);
+fetch('basemap.json').then(r=>r.json()).then(g=>{
+  g.features.sort((a,b)=>(order[a.properties.k]-order[b.properties.k])||((b.properties.l||0)-(a.properties.l||0)));
+  baseLayer=L.geoJSON(g,{renderer:baseR,interactive:false,style:styleBase}).addTo(map);
+  // labels: districts when zoomed out, neighbourhoods (Ortsteile) when zoomed in
+  dLabels=g.features.filter(f=>f.properties.k==='district').map(f=>L.tooltip({permanent:true,direction:'center',className:'dlabel',interactive:false,opacity:.8}).setLatLng(L.geoJSON(f).getBounds().getCenter()).setContent(esc(f.properties.name)));
+  hLabels=g.features.filter(f=>f.properties.k==='hood').map(f=>({n:f.properties.name,t:L.tooltip({permanent:true,direction:'center',className:'dlabel hlabel',interactive:false,opacity:.85}).setLatLng([f.properties.lat,f.properties.lon]).setContent(esc(f.properties.name))}));
+  drawLabels();
+  $('loading').hidden=true;
+}).catch(()=>{$('loading').textContent=t('mapfail')});
+
+// ---------- open now ----------
+function berlinNow(){const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Berlin',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date());
+  const g=t=>p.find(x=>x.type===t).value;return{d:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].indexOf(g('weekday')),m:+g('hour')*60+ +g('minute')}}
+const hm=m=>{m=m>1440?m-1440:m;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+// today's hours for the list: [text, state] where state is 'open' | 'closed' | ''
+function hoursLine(v,now){
+  if(!v.oh)return v.o?[(v.o.length>60?v.o.slice(0,58)+'…':v.o),'']:[t('nohours'),'none'];
+  const{d,m}=now,r=v.oh[d],pd=v.oh[(d+6)%7];
+  const late=pd.find(([a,b])=>b>1440&&m<b-1440);
+  if(late)return[t('until',{t:hm(late[1])})+(r.length?' · '+t('today')+' '+r.map(([a,b])=>hm(a)+'–'+hm(b)).join(', '):''),'open'];
+  const cur=r.find(([a,b])=>m>=a&&m<b);
+  const txt=r.length?t('today')+' '+r.map(([a,b])=>hm(a)+'–'+hm(b)).join(', '):t('ctoday');
+  return[txt,cur?'open':'closed']}
+function isOpen(v,now){if(!v.oh)return null;const{d,m}=now;
+  if(v.oh[d].some(([a,b])=>m>=a&&m<b))return true;
+  const pd=(d+6)%7;return v.oh[pd].some(([a,b])=>b>1440&&m<b-1440)}
+
+// ---------- filters UI ----------
+function chips(){
+  const cnt={};V.forEach(v=>{if(F.cats.has(v.c)&&inArea(v))cnt[v.s]=(cnt[v.s]||0)+1});
+  $('chips').innerHTML=STATUS.map(s=>`<button class="chip" type="button" data-s="${esc(s.k)}" aria-pressed="${F.status.has(s.k)}" title="${esc(slong(s.k))}">${icon(s.k)}${esc(sl(s.k))} <small>${nf(cnt[s.k]||0)}</small></button> `).join('');
+  $('cats').innerHTML=CATS.map(c=>`<button class="chip" type="button" data-c="${c.k}" aria-pressed="${F.cats.has(c.k)}">${esc(t('cats.'+c.k))}</button> `).join('');
+}
+$('bar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.s){F.status.has(b.dataset.s)?F.status.delete(b.dataset.s):F.status.add(b.dataset.s)}
+  else if(b.dataset.c){F.cats.has(b.dataset.c)?F.cats.delete(b.dataset.c):F.cats.add(b.dataset.c)}
+  else if(b.id==='opennow'){F.open=!F.open;b.setAttribute('aria-pressed',F.open)}
+  else return;
+  save();apply()});
+$('district').addEventListener('change',e=>{F.area=e.target.value;save();apply(true)});
+let SMALL=new Set();
+function inArea(v){if(!F.area)return true;const t=F.area.slice(0,2),n=F.area.slice(2);
+  return t==='d:'?v.d===n:t==='h:'?v.h===n:t==='o:'?v.d===n&&SMALL.has(v.h):true}
+let qt;$('q').addEventListener('input',e=>{clearTimeout(qt);qt=setTimeout(()=>{F.q=e.target.value.trim().toLowerCase();apply()},150)});
+
+function apply(fit){
+  chips();const now=berlinNow();
+  shown=[];markers.forEach(m=>m.remove());markers=[];
+  for(const v of V){
+    if(!F.status.has(v.s)||!F.cats.has(v.c))continue;
+    if(!inArea(v))continue;
+    if(F.q&&!(v.n+' '+v.a+' '+v.h).toLowerCase().includes(F.q))continue;
+    if(F.open&&isOpen(v,now)!==true)continue;
+    shown.push(v);
+  }
+  // unknowns underneath, smoke-free on top
+  const rank={unknown:0,'smoking allowed':1,'separate room':2,'outdoor only':3,'smoke-free':4};
+  [...shown].sort((a,b)=>rank[a.s]-rank[b.s]).forEach(v=>{
+    const s=SM[v.s];const m=L.circleMarker([v.y,v.x],{renderer:dotR,radius:v.s==='unknown'?4:6,weight:1.5,color:'#fff',fillColor:s.hex,fillOpacity:v.s==='unknown'?.7:1});
+    m.bindTooltip(esc(unnamed(v)),{direction:'top',offset:[0,-6]});
+    m.on('click',()=>openVenue(v));m.addTo(map);markers.push(m)});
+  if(fit&&F.area&&shown.length)map.fitBounds(L.latLngBounds(shown.map(v=>[v.y,v.x])),{padding:[30,30]});
+  limit=60;list();
+}
+function list(){
+  const b=map.getBounds(),c=map.getCenter();
+  const inView=shown.filter(v=>b.contains([v.y,v.x]));
+  inView.sort((a,b2)=>{const fa=a.s==='unknown'?1:0,fb=b2.s==='unknown'?1:0;return fa-fb||c.distanceTo([a.y,a.x])-c.distanceTo([b2.y,b2.x])});
+  $('count').innerHTML=t('inview',{a:nf(inView.length),b:nf(shown.length)})+(F.open?esc(t('ohnote')):'');
+  const now=berlinNow();
+  $('list').innerHTML=inView.slice(0,limit).map(v=>{const s=SM[v.s],hl=hoursLine(v,now);
+    return `<li><button type="button" data-id="${esc(v.id)}">${icon(v.s,20)}<span class="nm">${esc(unnamed(v))}</span><span class="meta">${esc(cn(v.c))} · ${esc(sl(v.s))}<br>${esc(v.a||v.h)}${v.a?', '+esc(v.h):''}</span><span class="hrs ${hl[1]}"><span class="hs">${hl[1]==='open'?esc(t('open')):hl[1]==='closed'?esc(t('closed')):''}</span>${esc(hl[0])}</span></button></li>`}).join('')
+    +(inView.length>limit?`<li><button type="button" id="more" class="btn ghost">${esc(t('more'))}</button></li>`:'')
+    +(!inView.length?`<li class="note" style="margin:16px">${esc(t('none'))}</li>`:'');
+}
+map.on('moveend',()=>{if(V.length)list()});
+$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='more'){limit+=60;list();return}
+  const v=V.find(x=>x.id===b.dataset.id);if(v){openVenue(v);map.setView([v.y,v.x],Math.max(map.getZoom(),16))}});
+
+// ---------- venue page ----------
+const hashOf=v=>v.id.replace('osm:','').replace('/','-');
+function openVenue(v,fromHash){current=v;const s=SM[v.s],now=berlinNow(),o=isOpen(v,now);
+  const site=v.w&&/^https?:\/\//.test(v.w)?(v.w.startsWith('http://')?v.w.replace('http://','https://'):v.w):v.w?'https://'+v.w:'';
+  const osm='https://www.openstreetmap.org/'+v.id.replace('osm:','');
+  const qs=[v.n||cn(v.c),v.a,v.p,'Berlin'].filter(Boolean).join(' ');
+  const gq='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(qs);
+  const rows=[[t('d_type'),cn(v.c)],[t('d_addr'),[v.a,[v.p,'Berlin'].filter(Boolean).join(' ')].filter(Boolean).join(', ')],[t('d_area'),v.h+', '+v.d],
+    [t('d_oh'),v.o?(v.o+(o===true?' ('+t('open')+')':o===false?' ('+t('closed')+')':'')):''],[t('d_out'),yv(v.os)],[t('d_wc'),yv(v.wc)],[t('d_tel'),v.t],
+    [t('d_so'),yv(v.so)],[t('d_cd'),v.cd],[t('d_e'),v.e]].filter(r=>r[1]);
+  $('detail').innerHTML=`<div class="hd" style="background:${s.hex}"><button class="x" type="button" id="dclose" aria-label="${esc(t('close'))}">×</button>
+    <span class="badge" style="background:rgba(0,0,0,.25);display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 3px">${icon(v.s,20)}${esc(sl(v.s))}</span><h2>${esc(unnamed(v))}</h2><div>${esc(slong(v.s))}</div></div>
+    <div class="bd">${v.s==='unknown'?'<p class="note">'+esc(t('unk'))+'</p>':''}
+    <dl>${rows.map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('')}
+    ${site?`<dt>${esc(t('d_web'))}</dt><dd><a href="${esc(site)}" target="_blank" rel="noopener">${esc(v.w.replace(/^https?:\/\//,''))}</a></dd>`:''}
+    <dt>${esc(t('d_src'))}</dt><dd><a href="${esc(osm)}" target="_blank" rel="noopener">OpenStreetMap ${esc(v.id.replace('osm:',''))}</a>${v.raw?` (smoking=${esc(v.raw)})`:''}</dd></dl>
+    <h3 class="exth">${esc(t('ext'))}</h3><div class="ext"><a href="${esc(gq)}" target="_blank" rel="noopener">${esc(t('gmaps'))} ↗</a></div>
+    <div class="row" style="justify-content:flex-start"><button class="btn" type="button" id="drep">${esc(t('report'))}</button></div></div>`;
+  $('detail').classList.add('open');$('detail').setAttribute('aria-hidden','false');
+  $('dclose').onclick=closeVenue;$('drep').onclick=()=>openReport(v);
+  if(!fromHash&&location.hash!=='#'+hashOf(v))history.replaceState(null,'','#'+hashOf(v));
+  $('dclose').focus();
+}
+function closeVenue(){$('detail').classList.remove('open');$('detail').setAttribute('aria-hidden','true');current=null;if(location.hash)history.replaceState(null,'',location.pathname+location.search)}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&current&&!$('report').open)closeVenue()});
+function fromHash(){const h=location.hash.slice(1);const v=byHash[h];if(v){openVenue(v,true);map.setView([v.y,v.x],16)}}
+addEventListener('hashchange',fromHash);
+
+// ---------- report form ----------
+$('r_status').insertAdjacentHTML('beforeend',STATUS.map((s,i)=>`<label class="opt"><input type="radio" name="rs" id="rs${i}" value="${esc(s.k)}">${icon(s.k)}<span class="rl" data-k="${esc(s.k)}"></span></label>`).join(''));
+function radios(){document.querySelectorAll('#r_status .rl').forEach(e=>e.textContent=e.dataset.k==='unknown'?t('notsure'):slong(e.dataset.k))}
+let target=null,db=null;
+function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function reportText(){const v=target;$('rtitle').textContent=v?t('report'):t('suggest');
+  if(v)$('rvenue').textContent=unnamed(v)+' · '+(v.a||v.h)+' · '+t('listed')+': '+sl(v.s)}
+function openReport(v){target=v;$('rf').hidden=false;$('sent').hidden=true;
+  $('rvenue').hidden=!v;$('newfields').hidden=!!v;reportText();
+  $('r_date').max=today();if(!$('r_date').value)$('r_date').value=today();
+  $('report').showModal()}
+$('suggest').onclick=()=>openReport(null);
+$('rcancel').onclick=()=>$('report').close();
+$('rf').addEventListener('submit',async e=>{e.preventDefault();
+  const st=document.querySelector('input[name=rs]:checked');
+  if(!st){$('r_status').querySelector('legend').textContent=t('f_pick');return}
+  if(!target&&!$('r_name').value.trim()){$('r_name').focus();return}
+  const r={kind:target?'status':'new_venue',city_id:'berlin',venue_id:target?target.id:null,
+    venue_name:target?target.n:$('r_name').value.trim(),address:target?target.a:$('r_addr').value.trim(),category:target?target.c:$('r_cat').value,
+    reported_status:st.value,previous_status:target?target.s:null,visited_on:$('r_date').value,note:$('r_note').value.trim(),created_at:new Date().toISOString()};
+  $('rsend').disabled=true;let ok=false;
+  try{if(db){const id=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(36).slice(2));await db.doc('reports/'+id).set(r);ok=true}}catch(err){ok=false}
+  $('rsend').disabled=false;
+  const txt=`${r.kind==='status'?t('x_status'):t('x_new')}: ${r.venue_name||t('x_unnamed')}${r.address?', '+r.address:''}\n${t('x_st')}: ${sl(r.reported_status)}\n${t('x_vis')}: ${r.visited_on}${r.note?'\n'+t('x_note')+': '+r.note:''}${r.venue_id?'\n'+t('x_venue')+': '+r.venue_id:''}`;
+  $('rf').hidden=true;$('sent').hidden=false;
+  $('sent').innerHTML=ok?`<h2>${esc(t('ok_h'))}</h2><p>${esc(t('ok_p'))}</p><div class="row"><button class="btn" type="button" id="sclose">${esc(t('done'))}</button></div>`
+    :`<h2>${esc(t('no_h'))}</h2><p>${esc(t('no_p'))}</p><pre id="stxt"></pre><div class="row"><button class="btn ghost" type="button" id="scopy">${esc(t('copy'))}</button><button class="btn" type="button" id="sclose">${esc(t('done'))}</button></div>`;
+  if(!ok){$('stxt').textContent=txt;$('scopy').onclick=async()=>{try{await navigator.clipboard.writeText(txt);$('scopy').textContent=t('copied')}catch(e){$('scopy').textContent=t('copyfail')}}}
+  $('sclose').onclick=()=>$('report').close();
+  ['r_note','r_name','r_addr'].forEach(i=>$(i).value='');st.checked=false;
+});
+window.claude?.use?.('db').then(d=>{db=d}).catch(()=>{});
+
+// ---------- language ----------
+let areas=()=>{};
+function setLang(l,first){lang=l;try{localStorage.setItem('sfb-lang',l)}catch(e){}
+  document.documentElement.lang=l;document.title=t('title');
+  document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
+  document.querySelectorAll('[data-ip]').forEach(e=>e.placeholder=t(e.dataset.ip));
+  document.querySelectorAll('[data-ia]').forEach(e=>e.setAttribute('aria-label',t(e.dataset.ia)));
+  document.querySelectorAll('#lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));
+  map.attributionControl.removeAttribution(attr);attr='© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'+esc(t('osmc'));map.attributionControl.addAttribution(attr);
+  {let f='';try{f=localStorage.getItem('sfb-look')||''}catch(e){}
+   $('look').innerHTML=[['',t('auto')],...SEASONS.map(x=>[x.k,t(x.k)])].map(([k,n])=>`<option value="${k}">${esc(t('look'))}: ${esc(n)}</option>`).join('');$('look').value=f;$('look').setAttribute('aria-label',t('look'))}
+  radios();if(first)return;
+  areas();if(V.length)apply();if(current)openVenue(current,true);if($('report').open){reportText();$('r_status').querySelector('legend').textContent=t('f_saw')}}
+$('look').addEventListener('change',e=>{try{e.target.value?localStorage.setItem('sfb-look',e.target.value):localStorage.removeItem('sfb-look')}catch(x){}applySeason()});
+$('lang').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.l!==lang)setLang(b.dataset.l)});
+setLang(lang,true);
+
+// ---------- data ----------
+fetch('venues.json').then(r=>r.json()).then(d=>{V=d;V.forEach(v=>byHash[hashOf(v)]=v);
+  // neighbourhoods (Ortsteile) with at least MIN venues get their own entry; smaller ones share "Other parts of …"
+  const MIN=10,hc={},dc={};V.forEach(v=>{hc[v.h]=(hc[v.h]||0)+1;(dc[v.d]=dc[v.d]||new Set()).add(v.h)});
+  const ds=Object.keys(dc).sort((a,b)=>a.localeCompare(b,'de'));
+  ds.forEach(d=>dc[d].forEach(h=>{if(hc[h]<MIN)SMALL.add(h)}));
+  areas=()=>{$('district').innerHTML=`<option value="">${esc(t('allberlin'))}</option>`+ds.map(d=>{const hs=[...dc[d]].filter(h=>!SMALL.has(h)).sort((a,b)=>a.localeCompare(b,'de'));
+    const small=[...dc[d]].filter(h=>SMALL.has(h));const sc=small.reduce((n,h)=>n+hc[h],0);
+    return `<optgroup label="${esc(d)}"><option value="d:${esc(d)}">${esc(t('allof',{d}))}</option>${hs.map(h=>`<option value="h:${esc(h)}">${esc(h)}</option>`).join('')}${small.length?`<option value="o:${esc(d)}" title="${esc(small.join(', '))}">${esc(t('other',{n:small.length,p:nf(sc)}))}</option>`:''}</optgroup>`}).join('');
+    $('district').value=F.area};
+  areas();if($('district').value!==F.area){F.area='';$('district').value=''}
+  BIG=new Set(Object.keys(hc).filter(h=>hc[h]>=MIN));drawLabels();
+  apply(!!F.area);fromHash()}).catch(()=>{$('count').textContent=t('vfail')});
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
